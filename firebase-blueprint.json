@@ -1,0 +1,369 @@
+{
+  "entities": {
+    "Agency": {
+      "title": "Agency",
+      "description": "Verified car rental agency profile with 20-day trial and automatic Premium subscription lifecycle",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the agency owner",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerEmail": {
+          "type": "string",
+          "description": "Verified email address of the agency owner",
+          "maxLength": 120
+        },
+        "ownerName": {
+          "type": "string",
+          "description": "Full name of the agency owner",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "agencyName": {
+          "type": "string",
+          "description": "Public commercial agency name",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "city": {
+          "type": "string",
+          "description": "Primary Moroccan operating city",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "whatsapp": {
+          "type": "string",
+          "description": "Agency WhatsApp contact number with country code",
+          "minLength": 6,
+          "maxLength": 25
+        },
+        "address": {
+          "type": "string",
+          "description": "Physical office street address",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "trustPhoto": {
+          "type": "string",
+          "description": "Optional data URL or image path for storefront verification photograph",
+          "maxLength": 150000
+        },
+        "trialStartAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the 20-day free trial began"
+        },
+        "trialEndsAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the 20-day free trial expires (20 days from registration)"
+        },
+        "subscriptionStatus": {
+          "type": "string",
+          "enum": ["trial", "active_premium", "expired"],
+          "description": "Agency subscription lifecycle status"
+        },
+        "premiumEndsAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the active 30-day Premium subscription expires (nullable during trial)"
+        },
+        "isPremium": {
+          "type": "boolean",
+          "description": "Convenience flag synchronized with subscriptionStatus == active_premium"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last profile or subscription update"
+        }
+      },
+      "required": [
+        "ownerId",
+        "ownerName",
+        "agencyName",
+        "city",
+        "whatsapp",
+        "address",
+        "trialStartAt",
+        "trialEndsAt",
+        "subscriptionStatus",
+        "isPremium"
+      ]
+    },
+    "AgencyStatus": {
+      "title": "AgencyStatus",
+      "description": "Public non-PII subscription and verification status for real-time marketplace visibility filtering",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "UID of the agency owner",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "subscriptionStatus": {
+          "type": "string",
+          "enum": ["trial", "active_premium", "expired"],
+          "description": "Public subscription status"
+        },
+        "trialEndsAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the 20-day trial expires"
+        },
+        "premiumEndsAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when Premium access expires (nullable)"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last status sync"
+        }
+      },
+      "required": [
+        "ownerId",
+        "subscriptionStatus",
+        "trialEndsAt",
+        "updatedAt"
+      ]
+    },
+    "Car": {
+      "title": "Car",
+      "description": "Public rental vehicle listing belonging to a registered agency",
+      "type": "object",
+      "properties": {
+        "model": {
+          "type": "string",
+          "description": "Vehicle make, model, and year",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "price": {
+          "type": "number",
+          "description": "Daily rental rate in MAD (DH)"
+        },
+        "city": {
+          "type": "string",
+          "description": "City where the vehicle is available",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "transmission": {
+          "type": "string",
+          "enum": ["Manuelle", "Automatique"],
+          "description": "Gearbox type"
+        },
+        "fuel": {
+          "type": "string",
+          "enum": ["Diesel", "Essence", "Hybride"],
+          "description": "Fuel type"
+        },
+        "photo": {
+          "type": "string",
+          "description": "URL or compressed data URL to vehicle photograph",
+          "maxLength": 150000
+        },
+        "agencyName": {
+          "type": "string",
+          "description": "Agency display name",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "whatsapp": {
+          "type": "string",
+          "description": "Agency WhatsApp number for direct booking inquiries",
+          "minLength": 6,
+          "maxLength": 25
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "UID of the owning agency account",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "rating": {
+          "type": "number",
+          "description": "Initial or baseline agency rating"
+        },
+        "agencyPhoto": {
+          "type": "string",
+          "description": "Optional URL to agency storefront or avatar photograph",
+          "maxLength": 150000
+        },
+        "neighborhood": {
+          "type": "string",
+          "description": "Neighborhood or district where the agency is located",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "depositMad": {
+          "type": "number",
+          "description": "Security deposit required in MAD (DH)"
+        },
+        "airportDelivery": {
+          "type": "boolean",
+          "description": "Whether airport delivery is included"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation"
+        }
+      },
+      "required": [
+        "model",
+        "price",
+        "city",
+        "transmission",
+        "fuel",
+        "photo",
+        "agencyName",
+        "whatsapp",
+        "ownerId",
+        "rating",
+        "createdAt"
+      ]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Verified client star rating and review on a marketplace listing",
+      "type": "object",
+      "properties": {
+        "carId": {
+          "type": "string",
+          "description": "Target vehicle document ID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the reviewer",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "author": {
+          "type": "string",
+          "description": "Display name of the reviewer",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "rating": {
+          "type": "number",
+          "description": "Star rating between 1 and 5"
+        },
+        "text": {
+          "type": "string",
+          "description": "Client review commentary",
+          "minLength": 2,
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation"
+        }
+      },
+      "required": [
+        "carId",
+        "authorId",
+        "author",
+        "rating",
+        "text",
+        "createdAt"
+      ]
+    },
+    "PaymentConfig": {
+      "title": "PaymentConfig",
+      "description": "Platform owner bank transfer details for 200 DH/month Premium activation",
+      "type": "object",
+      "properties": {
+        "bankName": {
+          "type": "string",
+          "description": "Moroccan bank name",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "beneficiary": {
+          "type": "string",
+          "description": "Account beneficiary name",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "rib": {
+          "type": "string",
+          "description": "24-digit RIB account number",
+          "minLength": 10,
+          "maxLength": 40
+        },
+        "adminWhatsapp": {
+          "type": "string",
+          "description": "Platform admin WhatsApp for receipt confirmation",
+          "minLength": 6,
+          "maxLength": 25
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        }
+      },
+      "required": [
+        "bankName",
+        "beneficiary",
+        "rib",
+        "adminWhatsapp",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Admin role marker document keyed by admin UID",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "Verified administrator email",
+          "maxLength": 120
+        }
+      },
+      "required": ["email"]
+    }
+  },
+  "firestore": {
+    "/agencies/{agencyId}": {
+      "schema": { "$ref": "#/entities/Agency" },
+      "description": "PII-protected agency profiles with subscriptionStatus, trialEndsAt, and premiumEndsAt"
+    },
+    "/agencyStatus/{agencyId}": {
+      "schema": { "$ref": "#/entities/AgencyStatus" },
+      "description": "Public non-PII agency subscription status for live marketplace visibility and Verified badge"
+    },
+    "/cars/{carId}": {
+      "schema": { "$ref": "#/entities/Car" },
+      "description": "Public Moroccan vehicle rental listings"
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Client ratings and reviews attached to listings"
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/PaymentConfig" },
+      "description": "Platform payment settings document (paymentConfig)"
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Platform administrator markers"
+    }
+  }
+}

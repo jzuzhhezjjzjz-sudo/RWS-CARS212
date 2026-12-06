@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1280" />
+    <title>RAYANE WEB STUDIO — Connexion Gmail</title>
+    <meta
+      name="description"
+      content="RAYANE WEB STUDIO — Connexion Gmail sécurisée pour accéder à RWS CARS."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Syne:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="studio-font-body min-h-screen bg-[#05070a] text-[#f8fafc] overflow-x-hidden antialiased">
+    <!-- Arrière-plan photo showroom RWS PERFORMANCE -->
+    <div
+      class="fixed inset-0 pointer-events-none overflow-hidden bg-[#05070a]"
+      aria-hidden="true"
+    >
+      <img
+        id="loginBgPhoto"
+        src="/assets/aistudio/image_9fad5686.png"
+        alt=""
+        class="w-full h-full object-cover object-center scale-[1.01] select-none"
+      />
+      <!-- Voile cinématique équilibré pour lisibilité maximale tout en gardant le showroom bien visible -->
+      <div class="absolute inset-0 bg-[linear-gradient(180deg,rgba(5,7,10,0.68)_0%,rgba(5,7,10,0.44)_44%,rgba(5,7,10,0.82)_100%)]"></div>
+      <div class="absolute inset-0 bg-[radial-gradient(ellipse_105%_95%_at_50%_46%,rgba(5,7,10,0.12)_0%,rgba(5,7,10,0.72)_100%)]"></div>
+      <div id="cursorGlow" class="absolute left-0 top-0 w-[clamp(340px,50vw,720px)] aspect-square will-change-[transform,opacity] bg-[radial-gradient(closest-side,rgba(96,165,250,0.14)_0%,rgba(148,163,184,0.05)_48%,transparent_100%)]"></div>
+    </div>
+
+    <main class="relative z-10 min-h-screen w-full flex items-center px-6 sm:px-12 lg:px-16 py-16">
+      <div class="mx-auto w-full max-w-[1060px] flex flex-col items-start">
+        <h1
+          id="studioTitle"
+          class="studio-font-display m-0 w-full text-[clamp(2rem,6.1vw,5.4rem)] font-extrabold leading-[0.95] tracking-[-0.03em] text-[#f8fafc] drop-shadow-[0_6px_28px_rgba(0,0,0,0.85)] opacity-0 translate-x-[132px] scale-[1.025] transition-all duration-[1150ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
+        >
+          Welocome to
+          <span class="studio-outline-text">RWS</span>
+        </h1>
+
+        <div
+          id="horizonRule"
+          aria-hidden="true"
+          class="mt-9 w-full flex items-center overflow-hidden origin-left opacity-0 scale-x-0 transition-all duration-[950ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+        >
+          <span class="h-[2px] w-14 shrink-0 bg-[#93c5fd]"></span>
+          <span class="relative h-px flex-1 overflow-hidden bg-[linear-gradient(90deg,rgba(147,197,253,0.65)_0%,rgba(226,232,240,0.35)_65%,rgba(226,232,240,0.2)_100%)]">
+            <span class="studio-rule-sweep absolute inset-y-0 left-0 w-28 bg-[linear-gradient(90deg,transparent_0%,rgba(191,219,254,0.95)_50%,transparent_100%)]"></span>
+          </span>
+          <span class="h-3 w-px shrink-0 self-start bg-[#93c5fd]/65"></span>
+        </div>
+
+        <div class="mt-8 w-full grid grid-cols-1 md:grid-cols-[1fr_auto] items-start md:items-center gap-7 md:gap-10">
+          <div id="welcomeWrap" class="space-y-2 opacity-0 translate-y-3.5 transition-all duration-[850ms] ease-[cubic-bezier(0.22,1,0.36,1)] drop-shadow-[0_2px_14px_rgba(0,0,0,0.9)]">
+            <p id="welcomeMsg" class="m-0 max-w-[38ch] text-[clamp(1.0625rem,1.5vw,1.3rem)] font-medium leading-[1.6] tracking-[0.005em] text-white">
+              L'essentiel, rien de plus
+            </p>
+            <p class="text-xs sm:text-sm text-slate-200">
+              Connectez-vous avec Gmail pour accéder à RWS CARS.
+            </p>
+          </div>
+
+          <div
+            id="signInWrap"
+            class="w-full md:w-auto flex flex-col items-stretch md:items-end gap-3 opacity-0 translate-y-3.5 pointer-events-none transition-all duration-[850ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+          >
+            <!-- Connected State -->
+            <div
+              id="loginConnectedCard"
+              class="hidden w-full md:w-[360px] border border-blue-400/40 bg-[#080f1e]/90 rounded-sm p-4 space-y-3 backdrop-blur-md shadow-2xl"
+            >
+              <div>
+                <p id="loginConnectedName" class="text-sm font-bold text-white"></p>
+                <p id="loginConnectedEmail" class="text-xs font-mono text-blue-200 mt-0.5"></p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <a
+                  id="btnContinueToSite"
+                  href="/"
+                  class="studio-font-display inline-flex items-center justify-center px-4 py-2 text-xs font-bold bg-[#93c5fd] hover:bg-blue-200 text-[#05070a] rounded-sm transition-colors"
+                >
+                  Accéder à RWS CARS &rarr;
+                </a>
+                <button
+                  id="btnSwitchAccount"
+                  type="button"
+                  class="px-3.5 py-2 text-xs font-medium border border-slate-500 hover:border-blue-300 text-slate-100 rounded-sm transition-colors cursor-pointer"
+                >
+                  Changer de compte
+                </button>
+              </div>
+            </div>
+
+            <!-- Primary Auth Actions -->
+            <div id="loginAuthActions" class="flex flex-col items-stretch md:items-end gap-2.5">
+              <button
+                id="btnGoogleLogin"
+                type="button"
+                class="studio-font-display group inline-flex items-center justify-center gap-3.5 min-h-[52px] px-7 py-3 rounded-[2px_20px_2px_20px] border border-[#93c5fd]/60 hover:border-[#93c5fd] bg-[#080f1e]/85 hover:bg-[#0f1d38]/95 text-white text-[13.5px] font-bold tracking-[0.02em] whitespace-nowrap cursor-pointer disabled:opacity-60 shadow-[0_14px_36px_rgba(0,0,0,0.75)] backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5"
+              >
+                <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true" class="shrink-0">
+                  <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+                  <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+                  <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+                  <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+                </svg>
+                <span id="btnGoogleLoginLabel">Sign in with Gmail</span>
+                <span aria-hidden="true" class="text-[#93c5fd] transition-transform duration-200 group-hover:translate-x-1">&rarr;</span>
+              </button>
+
+              <button
+                id="btnGoogleRedirectLogin"
+                type="button"
+                class="text-xs font-medium text-slate-200 hover:text-white underline underline-offset-4 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] cursor-pointer transition-colors"
+              >
+                Redirection directe (sans fenêtre popup)
+              </button>
+            </div>
+
+            <!-- Dynamic Status / Config Notice / Error Box -->
+            <div
+              id="loginStatusBox"
+              role="status"
+              aria-live="polite"
+              class="hidden w-full md:max-w-[380px] border rounded-sm p-3.5 text-xs leading-relaxed space-y-1 backdrop-blur-md"
+            >
+              <p id="loginStatusTitle" class="font-semibold"></p>
+              <p id="loginStatusMessage"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script type="module" src="/src/login.ts"></script>
+  </body>
+</html>

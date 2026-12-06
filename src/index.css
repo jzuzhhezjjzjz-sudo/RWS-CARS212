@@ -1,0 +1,154 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-page: #ffffff;
+    --bg-subtle: #fafafa;
+    --border-subtle: #e5e5e5;
+    --text-main: #111111;
+    --text-muted: #6b7280;
+    --accent-emerald: #059669;
+  }
+
+  html {
+    font-family: 'Plus Jakarta Sans', 'Noto Sans Arabic', -apple-system, BlinkMacSystemFont, sans-serif;
+    scroll-behavior: smooth;
+    background-color: var(--bg-page);
+    color: var(--text-main);
+    -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  html[dir='rtl'] {
+    font-family: 'Noto Sans Arabic', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  .editorial-card {
+    border: 1px solid #e5e5e5;
+    background: #ffffff;
+    transition: border-color 180ms cubic-bezier(0.16, 1, 0.3, 1), transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .editorial-card:hover {
+    border-color: #111111;
+    transform: translateY(-2px);
+  }
+
+  .studio-font-display {
+    font-family: 'Syne', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  .studio-font-body {
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  .studio-outline-text {
+    display: block;
+    font-weight: 800;
+    white-space: nowrap;
+    color: #060910;
+    paint-order: stroke fill;
+    -webkit-text-stroke: 2.2px rgba(147, 197, 253, 0.74);
+  }
+
+  @media (min-width: 768px) {
+    .studio-outline-text {
+      -webkit-text-stroke: 2.6px rgba(147, 197, 253, 0.78);
+    }
+  }
+
+  .studio-sapphire-beam {
+    animation: rayaneAuraBreathe 10s ease-in-out infinite;
+  }
+
+  .studio-glow-sapphire {
+    animation: rayaneAuraBreathe 10s ease-in-out infinite;
+  }
+
+  .studio-octa-outer {
+    animation: rayaneOrbitSlow 22s ease-in-out infinite;
+  }
+
+  .studio-octa-inner {
+    animation: rayaneOrbitCounter 18s ease-in-out infinite;
+  }
+
+  .studio-rule-sweep {
+    animation: rayaneHorizonSweep 6.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+}
+
+@keyframes rayaneOrbitSlow {
+  0% {
+    transform: translate(-50%, -50%) rotate(-10deg) scale(1);
+  }
+  50% {
+    transform: translate(-50%, -50%) rotate(6deg) scale(1.035);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(-10deg) scale(1);
+  }
+}
+
+@keyframes rayaneOrbitCounter {
+  0% {
+    transform: translate(-50%, -50%) rotate(22deg) scale(1.02);
+  }
+  50% {
+    transform: translate(-50%, -50%) rotate(6deg) scale(0.965);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(22deg) scale(1.02);
+  }
+}
+
+@keyframes rayaneAuraBreathe {
+  0%,
+  100% {
+    opacity: 0.82;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes rayaneHorizonSweep {
+  0% {
+    transform: translate3d(-120%, 0, 0);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.9;
+  }
+  82% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(520%, 0, 0);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

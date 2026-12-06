@@ -1,0 +1,6 @@
+{
+  "name": "RWS CARS — Maroc",
+  "description": "Marketplace marocaine de location de voitures avec gestion automatique des abonnements Premium pour agences et panneau d'activation Admin.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,287 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ==================== PRIMITIVE HELPERS ====================
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isVerifiedUser() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'rayaneerraqui3@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // ==================== ENTITY VALIDATION BLUEPRINTS ====================
+    function isValidAgency(data) {
+      return data.keys().hasAll([
+        'ownerId', 'ownerName', 'agencyName', 'city', 'whatsapp', 'address',
+        'trialStartAt', 'trialEndsAt', 'subscriptionStatus', 'isPremium'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId', 'ownerEmail', 'ownerName', 'agencyName', 'city', 'whatsapp', 'address',
+        'trustPhoto', 'trialStartAt', 'trialEndsAt', 'subscriptionStatus', 'premiumEndsAt',
+        'isPremium', 'updatedAt'
+      ]) &&
+      isValidId(data.ownerId) &&
+      (!('ownerEmail' in data) || (data.ownerEmail is string && data.ownerEmail.size() <= 120)) &&
+      data.ownerName is string && data.ownerName.size() >= 2 && data.ownerName.size() <= 80 &&
+      data.agencyName is string && data.agencyName.size() >= 2 && data.agencyName.size() <= 80 &&
+      data.city is string && data.city.size() >= 2 && data.city.size() <= 40 &&
+      data.whatsapp is string && data.whatsapp.size() >= 6 && data.whatsapp.size() <= 25 &&
+      data.address is string && data.address.size() >= 2 && data.address.size() <= 160 &&
+      (!('trustPhoto' in data) || (data.trustPhoto is string && data.trustPhoto.size() <= 150000)) &&
+      data.trialStartAt is timestamp &&
+      data.trialEndsAt is timestamp &&
+      data.subscriptionStatus in ['trial', 'active_premium', 'expired'] &&
+      (!('premiumEndsAt' in data) || data.premiumEndsAt == null || data.premiumEndsAt is timestamp) &&
+      data.isPremium is bool &&
+      (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidAgencyStatus(data) {
+      return data.keys().hasAll([
+        'ownerId', 'subscriptionStatus', 'trialEndsAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId', 'subscriptionStatus', 'trialEndsAt', 'premiumEndsAt', 'updatedAt'
+      ]) &&
+      isValidId(data.ownerId) &&
+      data.subscriptionStatus in ['trial', 'active_premium', 'expired'] &&
+      data.trialEndsAt is timestamp &&
+      (!('premiumEndsAt' in data) || data.premiumEndsAt == null || data.premiumEndsAt is timestamp) &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidCar(data) {
+      return data.keys().hasAll([
+        'model', 'price', 'city', 'transmission', 'fuel', 'photo', 'agencyName', 'whatsapp', 'ownerId', 'rating', 'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'model', 'price', 'city', 'transmission', 'fuel', 'photo', 'agencyName', 'whatsapp', 'ownerId', 'rating', 'createdAt',
+        'agencyPhoto', 'neighborhood', 'depositMad', 'airportDelivery'
+      ]) &&
+      data.model is string && data.model.size() >= 2 && data.model.size() <= 80 &&
+      data.price is number && data.price >= 50 && data.price <= 10000 &&
+      data.city is string && data.city.size() >= 2 && data.city.size() <= 40 &&
+      data.transmission in ['Manuelle', 'Automatique'] &&
+      data.fuel in ['Diesel', 'Essence', 'Hybride'] &&
+      data.photo is string && data.photo.size() <= 150000 &&
+      data.agencyName is string && data.agencyName.size() >= 2 && data.agencyName.size() <= 80 &&
+      data.whatsapp is string && data.whatsapp.size() >= 6 && data.whatsapp.size() <= 25 &&
+      isValidId(data.ownerId) &&
+      data.rating is number && data.rating >= 1 && data.rating <= 5 &&
+      (!('agencyPhoto' in data) || (data.agencyPhoto is string && data.agencyPhoto.size() <= 150000)) &&
+      (!('neighborhood' in data) || (data.neighborhood is string && data.neighborhood.size() >= 2 && data.neighborhood.size() <= 60)) &&
+      (!('depositMad' in data) || (data.depositMad is number && data.depositMad >= 0 && data.depositMad <= 50000)) &&
+      (!('airportDelivery' in data) || (data.airportDelivery is bool)) &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidReview(data) {
+      return data.keys().hasAll([
+        'carId', 'authorId', 'author', 'rating', 'text', 'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'carId', 'authorId', 'author', 'rating', 'text', 'createdAt'
+      ]) &&
+      isValidId(data.carId) &&
+      isValidId(data.authorId) &&
+      data.author is string && data.author.size() >= 2 && data.author.size() <= 60 &&
+      data.rating is number && data.rating >= 1 && data.rating <= 5 &&
+      data.text is string && data.text.size() >= 2 && data.text.size() <= 500 &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidPaymentConfig(data) {
+      return data.keys().hasAll([
+        'bankName', 'beneficiary', 'rib', 'adminWhatsapp', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'bankName', 'beneficiary', 'rib', 'adminWhatsapp', 'updatedAt'
+      ]) &&
+      data.bankName is string && data.bankName.size() >= 2 && data.bankName.size() <= 80 &&
+      data.beneficiary is string && data.beneficiary.size() >= 2 && data.beneficiary.size() <= 80 &&
+      data.rib is string && data.rib.size() >= 10 && data.rib.size() <= 40 &&
+      data.adminWhatsapp is string && data.adminWhatsapp.size() >= 6 && data.adminWhatsapp.size() <= 25 &&
+      data.updatedAt is timestamp;
+    }
+
+    function agencyCanPublish(agencyData) {
+      return (
+        agencyData.subscriptionStatus == 'active_premium' &&
+        'premiumEndsAt' in agencyData &&
+        agencyData.premiumEndsAt is timestamp &&
+        request.time < agencyData.premiumEndsAt
+      ) || (
+        agencyData.subscriptionStatus == 'trial' &&
+        request.time < agencyData.trialEndsAt
+      );
+    }
+
+    // ==================== COLLECTION RULES ====================
+
+    // Agencies (PII protected: strictly owner or verified admin)
+    match /agencies/{agencyId} {
+      allow get: if isValidId(agencyId) && (isOwner(agencyId) || isAdmin());
+      allow list: if isVerifiedUser() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser() &&
+        isValidId(agencyId) &&
+        agencyId == request.auth.uid &&
+        isValidAgency(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().trialStartAt == request.time &&
+        incoming().trialEndsAt >= request.time + duration.value(19, 'd') &&
+        incoming().trialEndsAt <= request.time + duration.value(21, 'd') &&
+        incoming().subscriptionStatus == 'trial' &&
+        incoming().isPremium == false &&
+        (!('premiumEndsAt' in incoming()) || incoming().premiumEndsAt == null) &&
+        (!('updatedAt' in incoming()) || incoming().updatedAt == request.time);
+      allow update: if isVerifiedUser() &&
+        isValidId(agencyId) &&
+        isValidAgency(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().trialStartAt == existing().trialStartAt && (
+          (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'subscriptionStatus', 'premiumEndsAt', 'isPremium', 'trialEndsAt', 'updatedAt'
+            ]) &&
+            (!('updatedAt' in incoming()) || incoming().updatedAt == request.time)
+          ) || (
+            isOwner(agencyId) &&
+            incoming().trialEndsAt == existing().trialEndsAt &&
+            incoming().subscriptionStatus == existing().subscriptionStatus &&
+            incoming().isPremium == existing().isPremium &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'ownerName', 'agencyName', 'city', 'whatsapp', 'address', 'trustPhoto', 'updatedAt'
+            ]) &&
+            (!('updatedAt' in incoming()) || incoming().updatedAt == request.time)
+          )
+        );
+      allow delete: if isAdmin() && isValidId(agencyId);
+    }
+
+    // Public Non-PII Agency Subscription Status (Split Collection for Marketplace visibility)
+    match /agencyStatus/{agencyId} {
+      allow get: if isValidId(agencyId);
+      allow list: if true;
+      allow create: if isVerifiedUser() &&
+        isValidId(agencyId) &&
+        isValidAgencyStatus(incoming()) &&
+        incoming().updatedAt == request.time && (
+          (
+            isAdmin() &&
+            incoming().ownerId == agencyId &&
+            exists(/databases/$(database)/documents/agencies/$(agencyId))
+          ) || (
+            agencyId == request.auth.uid &&
+            incoming().ownerId == request.auth.uid &&
+            incoming().subscriptionStatus == 'trial' &&
+            incoming().trialEndsAt >= request.time + duration.value(19, 'd') &&
+            incoming().trialEndsAt <= request.time + duration.value(21, 'd') &&
+            (!('premiumEndsAt' in incoming()) || incoming().premiumEndsAt == null) &&
+            existsAfter(/databases/$(database)/documents/agencies/$(agencyId))
+          )
+        );
+      allow update: if isAdmin() &&
+        isValidId(agencyId) &&
+        isValidAgencyStatus(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'subscriptionStatus', 'premiumEndsAt', 'trialEndsAt', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(agencyId);
+    }
+
+    // Public Car Listings
+    match /cars/{carId} {
+      allow get: if isValidId(carId);
+      allow list: if true;
+      allow create: if isVerifiedUser() &&
+        isValidId(carId) &&
+        isValidCar(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        exists(/databases/$(database)/documents/agencies/$(request.auth.uid)) &&
+        agencyCanPublish(get(/databases/$(database)/documents/agencies/$(request.auth.uid)).data);
+      allow update: if isVerifiedUser() &&
+        isValidId(carId) &&
+        isValidCar(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt && (
+          isAdmin() || (
+            existing().ownerId == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'model', 'price', 'city', 'transmission', 'fuel', 'photo', 'agencyPhoto', 'neighborhood', 'depositMad', 'airportDelivery'
+            ])
+          )
+        );
+      allow delete: if isVerifiedUser() &&
+        isValidId(carId) &&
+        (isAdmin() || existing().ownerId == request.auth.uid);
+    }
+
+    // Verified Client Reviews
+    match /reviews/{reviewId} {
+      allow get: if isValidId(reviewId);
+      allow list: if true;
+      allow create: if isVerifiedUser() &&
+        isValidId(reviewId) &&
+        isValidReview(incoming()) &&
+        incoming().authorId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        exists(/databases/$(database)/documents/cars/$(incoming().carId));
+      allow update: if false;
+      allow delete: if isVerifiedUser() &&
+        isValidId(reviewId) &&
+        (isAdmin() || existing().authorId == request.auth.uid);
+    }
+
+    // Platform Settings
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'paymentConfig';
+      allow list: if false;
+      allow create, update: if isAdmin() &&
+        isValidId(settingId) &&
+        settingId == 'paymentConfig' &&
+        isValidPaymentConfig(incoming()) &&
+        incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // Admins
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isOwner(adminId);
+      allow list, write: if false;
+    }
+  }
+}
